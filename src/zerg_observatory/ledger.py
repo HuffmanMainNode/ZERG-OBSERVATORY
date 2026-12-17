@@ -54,7 +54,7 @@ def _exclusive_lock(lock_path: Path) -> Iterator[None]:
             import msvcrt
             handle.seek(0, os.SEEK_END)
             if handle.tell() == 0:
-                handle.write(b"\\0")
+                handle.write(b"\0")
                 handle.flush()
             handle.seek(0)
             msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
@@ -105,7 +105,7 @@ class EventLedger:
             return events, previous_hash
         with self.ledger_path.open("rb") as stream:
             for line_number, raw_line in enumerate(stream, start=1):
-                if not raw_line.endswith(b"\\n"):
+                if not raw_line.endswith(b"\n"):
                     raise LedgerError(f"line {line_number}: incomplete trailing record")
                 if len(raw_line) > MAX_EVENT_BYTES:
                     raise LedgerError(f"line {line_number}: event exceeds size limit")
@@ -221,7 +221,7 @@ class EventLedger:
             if len(encoded) + 1 > MAX_EVENT_BYTES:
                 raise LedgerError("event exceeds size limit")
             with self.ledger_path.open("ab") as stream:
-                stream.write(encoded + b"\\n")
+                stream.write(encoded + b"\n")
                 stream.flush()
                 os.fsync(stream.fileno())
             try:
