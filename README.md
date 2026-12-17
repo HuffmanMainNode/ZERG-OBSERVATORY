@@ -54,9 +54,24 @@ Capture minimum necessary data. Redact credentials and personal information. Rec
 
 Events should be idempotently ingested, versioned, correlatable, exportable, and robust to partial delivery. Unavailable metrics must be explicitly unavailable, never fabricated. Failed ingestion must not silently become a successful audit record.
 
-## Current status
+## Working local ledger
 
-Event taxonomy and data model proposal. No live telemetry collector, tamper-proof ledger, trusted timestamp service, or production dashboard is claimed.
+A local append-only JSONL event ledger and rebuildable SQLite WAL index are implemented in the `src/zerg_observatory` package.
+
+Install and run:
+
+```bash
+python -m pip install .
+zerg-observatory append --ledger .zerg/events.jsonl --event-type TASK_DISPATCHED --actor zerg-hive --source-adapter local --privacy INTERNAL --payload-json '{"task_id":"task-001"}'
+zerg-observatory verify --ledger .zerg/events.jsonl
+zerg-observatory rebuild-index --ledger .zerg/events.jsonl
+```
+
+The JSONL stream is authoritative. Records use canonical JSON, payload SHA-256 digests, previous-event hashes, and event hashes. Appends are serialized with an OS file lock and fsynced. SQLite is a query projection that can be rebuilt from the verified stream.
+
+The local unit suite has passed 9 tests. Hosted CI execution is pending confirmation. The hash chain detects in-stream modification but does not prove authorship, trusted time, completeness, or resistance to an administrator rewriting the entire log. Signed external checkpoints remain separate work.
+
+This is a working ledger component, not yet a full telemetry collector, signed verification-receipt engine, or production dashboard.
 ## Machine-readable evidence assets
 
 - [Event envelope schema](schemas/event-envelope.schema.json).
