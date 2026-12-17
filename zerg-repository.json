@@ -6,13 +6,18 @@
   "owner": "HuffmanMainNode",
   "visibility": "public",
   "role": "execution_observability_and_evidence_ledger",
-  "capability_status": "event_taxonomy_and_data_model_proposal",
-  "summary": "Event envelopes, timelines, worker/task provenance, verification states, and privacy-aware export.",
+  "capability_status": "IMPLEMENTED",
+  "summary": "Local append-only JSONL event ledger with hash-chain verification and rebuildable SQLite WAL projection.",
   "provides": [
     "event_model",
     "evidence_vocabulary",
     "provenance_records",
-    "timeline_projection"
+    "timeline_projection",
+    "append_only_jsonl_event_ledger",
+    "sha256_chain_verifier",
+    "sqlite_wal_projection",
+    "ledger_cli",
+    "automated_unit_tests"
   ],
   "consumes": [
     "runtime_events",
@@ -58,6 +63,15 @@
   ],
   "notes": [
     "This descriptor is descriptive metadata, not an authorization grant.",
-    "Actual implementation and test status must be verified from source and evidence."
-  ]
+    "Actual implementation and test status must be verified from source and evidence.",
+    "The hash chain is tamper-evident within the recorded stream but does not prove authorship, trusted time, completeness, or prevent full-history rewriting.",
+    "Do not claim TESTED or RELEASED until adversarial integration and external integrity controls pass."
+  ],
+  "test_evidence": {
+    "unit_tests": "9 passed in local execution",
+    "hosted_ci": "pending_confirmation",
+    "adversarial_integration_tests": "not_run",
+    "cryptographic_signatures": "not_implemented",
+    "external_checkpoint_anchoring": "not_implemented"
+  }
 }
