@@ -1,0 +1,14 @@
+{
+  "claim_id": "88888888-8888-4888-8888-888888888888",
+  "subject_type": "task",
+  "subject_id": "example-task-01",
+  "claim": "The example task has completed.",
+  "status": "NOT_ASSESSED",
+  "source_event_ids": [],
+  "artifact_refs": [],
+  "scope": "Synthetic fixture only.",
+  "limitations": [
+    "No execution evidence was collected."
+  ],
+  "recorded_at": "2026-12-17T00:00:00Z"
+}
