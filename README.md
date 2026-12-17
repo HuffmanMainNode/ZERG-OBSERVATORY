@@ -1,31 +1,59 @@
 # Zerg Observatory
 
-Execution observability and evidence ledger for Zerg Coding.
+**Execution observability, provenance, and evidence ledger for Zerg Coding.**  
+Core question: what did the system actually observe, distinct from what a worker claims?
 
-Observatory answers: what did the swarm actually do, distinct from what its workers say they did?
+## Purpose
 
-## Responsibilities
+Observatory defines the event and evidence model used to inspect multi-agent execution. It makes task transitions, tool actions, worker lifecycle, artifacts, resource use, blockers, reviews, and verification visible and exportable.
 
-- Worker lifecycle and heartbeat events
-- Task state transitions and timelines
-- Tool invocation metadata and outcomes
-- Artifact and patch provenance
-- Blocker and dependency visibility
-- Duplicate work and conflict signals
-- Resource consumption records
-- Verification status and reviewer findings
-- Exportable tamper-evident history
+## Event domains
 
-## Status vocabulary
+- Project, repository, branch, and commit context.
+- Worker identity and concrete execution instance.
+- Task creation, validation, admission, dispatch, and lease transitions.
+- Tool invocation metadata, authorization decision, and outcome.
+- Workspace allocation, changed paths, patch digest, and rollback.
+- Checkpoints, handoffs, cancellation, retries, and recovery.
+- Resource measurements and unavailable metrics.
+- Review findings, test results, acceptance, rejection, and disputes.
 
-- CLAIMED: worker reported the action.
-- OBSERVED: runtime event or artifact was captured.
-- VERIFIED: an independent check supports the claim.
-- NOT_ASSESSED: adequate evidence is absent.
-- DISPUTED: evidence conflicts or review challenges the claim.
+## Evidence vocabulary
 
-Hashes alone do not prove authorship, factual truth, or trusted time. Identity and timestamp assurance require separate mechanisms.
+| State | Meaning |
+|---|---|
+| CLAIMED | Worker reported an action or result |
+| OBSERVED | Runtime or artifact collector captured an event |
+| VERIFIED | Independent check supports a specific claim |
+| NOT_ASSESSED | Evidence is absent or insufficient |
+| DISPUTED | Evidence conflicts or a reviewer challenges the claim |
 
-## Status
+Evidence must be scoped. A passing unit test verifies only the behavior covered by that test in the recorded environment. It does not prove broad correctness or security.
 
-Event taxonomy and data model proposal. No live telemetry collection is claimed.
+## Event envelope
+
+A canonical event should include event_id, event_type, schema_version, event_time, time_source, project_id, task_id, worker_id, execution_instance_id, actor, source_adapter, correlation_id, causation_id, payload, evidence_refs, integrity metadata, and privacy classification.
+
+Use UTC timestamps and record clock source/uncertainty where available. Do not infer trusted time from a timestamp string.
+
+## Data flow
+
+Adapters emit observations -> event validation -> policy/privacy filtering -> append-oriented event store -> correlation and timeline projection -> human/agent query -> export and continuity archive.
+
+Events must preserve source attribution and distinguish missing telemetry from proof that an event did not happen.
+
+## Integrity model
+
+Hash chaining can detect later alteration of recorded bytes. It does not prove authorship, trusted time, truth, or completeness. Stronger guarantees require authenticated identities, signatures, trusted timestamping where available, protected keys, and independently controlled storage.
+
+## Privacy
+
+Capture minimum necessary data. Redact credentials and personal information. Record metadata instead of raw prompt or screen content when possible. Define retention, export, access, and deletion behavior before collecting sensitive telemetry.
+
+## Operational requirements
+
+Events should be idempotently ingested, versioned, correlatable, exportable, and robust to partial delivery. Unavailable metrics must be explicitly unavailable, never fabricated. Failed ingestion must not silently become a successful audit record.
+
+## Current status
+
+Event taxonomy and data model proposal. No live telemetry collector, tamper-proof ledger, trusted timestamp service, or production dashboard is claimed.
