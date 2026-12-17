@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/HuffmanMainNode/event-envelope/blob/main/schemas/event-envelope.schema.json",
+  "$id": "https://raw.githubusercontent.com/HuffmanMainNode/ZERG-OBSERVATORY/main/schemas/event-envelope.schema.json",
   "title": "event-envelope",
   "type": "object",
   "additionalProperties": false,
