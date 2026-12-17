@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0.0",
+  "ecosystem": "Zerg Coding",
+  "repository": "ZERG-OBSERVATORY",
+  "canonical_url": "https://github.com/HuffmanMainNode/ZERG-OBSERVATORY",
+  "owner": "HuffmanMainNode",
+  "visibility": "public",
+  "role": "execution_observability_and_evidence_ledger",
+  "capability_status": "event_taxonomy_and_data_model_proposal",
+  "summary": "Event envelopes, timelines, worker/task provenance, verification states, and privacy-aware export.",
+  "provides": [
+    "event_model",
+    "evidence_vocabulary",
+    "provenance_records",
+    "timeline_projection"
+  ],
+  "consumes": [
+    "runtime_events",
+    "workspace_artifact_metadata",
+    "review_and_test_results"
+  ],
+  "related_repositories": [
+    {
+      "name": "ZERG-HIVE-CORE",
+      "url": "https://github.com/HuffmanMainNode/ZERG-HIVE-CORE"
+    },
+    {
+      "name": "ZERG-SAFE-WORKSPACES",
+      "url": "https://github.com/HuffmanMainNode/ZERG-SAFE-WORKSPACES"
+    },
+    {
+      "name": "ZERG-RESOURCE-GOVERNOR",
+      "url": "https://github.com/HuffmanMainNode/ZERG-RESOURCE-GOVERNOR"
+    },
+    {
+      "name": "ZERG-AGENT-CONTINUITY-CENTER",
+      "url": "https://github.com/HuffmanMainNode/ZERG-AGENT-CONTINUITY-CENTER"
+    }
+  ],
+  "invariants": [
+    "claimed_observed_verified_distinct",
+    "missing_telemetry_not_negative_proof",
+    "hash_not_authorship_proof",
+    "privacy_minimization"
+  ],
+  "agent_entrypoints": [
+    "README.md",
+    "AGENTS.md",
+    "llms.txt",
+    "docs/ARCHITECTURE.md"
+  ],
+  "status_vocabulary": [
+    "PROPOSED",
+    "SPECIFIED",
+    "IMPLEMENTED",
+    "TESTED",
+    "RELEASED"
+  ],
+  "notes": [
+    "This descriptor is descriptive metadata, not an authorization grant.",
+    "Actual implementation and test status must be verified from source and evidence."
+  ]
+}
