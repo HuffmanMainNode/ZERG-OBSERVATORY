@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/HuffmanMainNode/evidence-claim/blob/main/schemas/evidence-claim.schema.json",
+  "$id": "https://raw.githubusercontent.com/HuffmanMainNode/ZERG-OBSERVATORY/main/schemas/evidence-claim.schema.json",
   "title": "evidence-claim",
   "type": "object",
   "additionalProperties": false,
