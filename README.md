@@ -57,3 +57,10 @@ Events should be idempotently ingested, versioned, correlatable, exportable, and
 ## Current status
 
 Event taxonomy and data model proposal. No live telemetry collector, tamper-proof ledger, trusted timestamp service, or production dashboard is claimed.
+## Machine-readable evidence assets
+
+- [Event envelope schema](schemas/event-envelope.schema.json).
+- [Evidence claim schema](schemas/evidence-claim.schema.json).
+- [Event envelope example](examples/event-envelope.example.json).
+- [Evidence claim example](examples/evidence-claim.example.json).
+- [Architecture](docs/ARCHITECTURE.md), [repository descriptor](zerg-repository.json), [agent contract](AGENTS.md), and [LLM index](llms.txt).
