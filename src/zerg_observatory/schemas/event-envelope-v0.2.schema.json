@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/HuffmanMainNode/ZERG-OBSERVATORY/schemas/event-envelope-v0.2.schema.json",
+  "title": "Zerg Event Envelope 0.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "event_type", "occurred_at", "time_source", "actor", "source_adapter", "payload", "privacy_classification", "integrity"],
+  "properties": {
+    "schema_version": {"const": "0.2.0"},
+    "event_id": {"type": "string", "format": "uuid"},
+    "event_type": {"type": "string", "minLength": 1, "maxLength": 128},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "time_source": {"enum": ["SYSTEM_CLOCK", "PROVIDER_TIMESTAMP", "HUMAN_RECORDED", "UNKNOWN"]},
+    "project_id": {"type": "string", "minLength": 1},
+    "task_id": {"type": "string", "minLength": 1},
+    "worker_id": {"type": "string", "minLength": 1},
+    "execution_instance_id": {"type": "string", "minLength": 1},
+    "actor": {"type": "string", "minLength": 1},
+    "source_adapter": {"type": "string", "minLength": 1},
+    "correlation_id": {"type": "string", "minLength": 1},
+    "causation_id": {"type": "string", "minLength": 1},
+    "payload": {"type": "object"},
+    "evidence_refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "privacy_classification": {"enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"]},
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "payload_sha256", "prev_event_hash", "event_hash"],
+      "properties": {
+        "algorithm": {"const": "sha256-chain-v1"},
+        "payload_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "prev_event_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "event_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}
