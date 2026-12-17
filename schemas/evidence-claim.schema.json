@@ -66,9 +66,13 @@
     "recorded_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "schema_version": {
+      "const": "0.1.0"
     }
   },
   "required": [
+    "schema_version",
     "claim_id",
     "subject_type",
     "subject_id",
