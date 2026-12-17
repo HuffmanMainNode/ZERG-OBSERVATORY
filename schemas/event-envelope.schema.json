@@ -10,8 +10,7 @@
       "format": "uuid"
     },
     "schema_version": {
-      "type": "string",
-      "minLength": 1
+      "const": "0.1.0"
     },
     "event_type": {
       "type": "string",
@@ -104,8 +103,8 @@
     }
   },
   "required": [
-    "event_id",
     "schema_version",
+    "event_id",
     "event_type",
     "occurred_at",
     "time_source",
