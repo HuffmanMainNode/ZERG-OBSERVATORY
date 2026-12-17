@@ -46,7 +46,7 @@ def test_detects_payload_tampering(tmp_path: Path):
     ledger.append(event())
     record = json.loads(path.read_text())
     record["payload"]["task_id"] = "tampered"
-    path.write_text(json.dumps(record) + "\\n")
+    path.write_text(json.dumps(record) + "\n")
     with pytest.raises(LedgerError, match="payload digest"):
         ledger.verify()
 
@@ -55,7 +55,7 @@ def test_detects_truncated_final_line(tmp_path: Path):
     path = tmp_path / "events.jsonl"
     ledger = EventLedger(path)
     ledger.append(event())
-    path.write_bytes(path.read_bytes().rstrip(b"\\n"))
+    path.write_bytes(path.read_bytes().rstrip(b"\n"))
     with pytest.raises(LedgerError, match="incomplete"):
         ledger.verify()
 
