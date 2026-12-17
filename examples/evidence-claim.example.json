@@ -10,5 +10,6 @@
   "limitations": [
     "No execution evidence was collected."
   ],
-  "recorded_at": "2026-12-17T00:00:00Z"
+  "recorded_at": "2026-12-17T00:00:00Z",
+  "schema_version": "0.1.0"
 }
