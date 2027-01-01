@@ -212,6 +212,7 @@ class EventLedger:
                     raise LedgerError(
                         f"event_id already exists with different content: {record['event_id']}"
                     )
+                self._sync_index(events)
                 return duplicate
             payload_hash = hashlib.sha256(canonical_json(record["payload"])).hexdigest()
             event_hash = hashlib.sha256(canonical_json({
