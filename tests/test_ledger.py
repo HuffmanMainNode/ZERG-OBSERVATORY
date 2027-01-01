@@ -133,3 +133,24 @@ def test_append_idempotent_rejects_changed_content_for_same_event_id(tmp_path: P
     with pytest.raises(LedgerError, match="different content"):
         ledger.append_idempotent({**stable, "payload": {"task_id": "changed"}})
     assert ledger.verify()["event_count"] == 1
+
+
+def test_idempotent_duplicate_repairs_sqlite_projection(tmp_path: Path):
+    import sqlite3
+    import uuid
+
+    ledger = EventLedger(tmp_path / "events.jsonl")
+    stable = event(
+        event_id=str(uuid.uuid4()),
+        schema_version="0.2.0",
+        occurred_at="2026-12-31T20:00:00+00:00",
+        time_source="SYSTEM_CLOCK",
+    )
+    ledger.append_idempotent(stable)
+    connection = sqlite3.connect(ledger.database_path)
+    connection.execute("UPDATE events SET event_json='{}' WHERE seq=1")
+    connection.commit()
+    connection.close()
+    assert ledger.verify()["index_consistent"] is False
+    ledger.append_idempotent(stable)
+    assert ledger.verify()["index_consistent"] is True
