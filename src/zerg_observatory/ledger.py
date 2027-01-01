@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema.exceptions import ValidationError as JsonSchemaValidationError
 
 SCHEMA_PATH = Path(__file__).resolve().parent / "schemas" / "event-envelope-v0.2.schema.json"
 GENESIS_HASH = "0" * 64
@@ -226,7 +227,12 @@ class EventLedger:
                 "prev_event_hash": previous_hash,
                 "event_hash": event_hash,
             }
-            self.validator.validate(record)
+            try:
+                self.validator.validate(record)
+            except JsonSchemaValidationError as exc:
+                location = ".".join(str(part) for part in exc.absolute_path)
+                suffix = f" at {location}" if location else ""
+                raise LedgerError(f"schema rejection{suffix}: {exc.message}") from exc
             line = canonical_json(record) + b"\n"
             if len(line) > MAX_EVENT_BYTES:
                 raise LedgerError("event exceeds size limit")
