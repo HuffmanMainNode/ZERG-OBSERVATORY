@@ -192,12 +192,11 @@ class EventLedger:
         if not isinstance(event, dict):
             raise LedgerError("event must be an object")
         record = dict(event)
-        record.setdefault("schema_version", "0.2")
+        record.setdefault("schema_version", "0.2.0")
         record.setdefault("event_id", str(uuid.uuid4()))
-        record.setdefault("occurred_at", _now())
+        record.setdefault("occurred_at", datetime.now(timezone.utc).isoformat())
         record.setdefault("time_source", "SYSTEM_CLOCK")
-        self._validate(record)
-        with self._lock():
+        with _exclusive_lock(self.lock_path):
             events, previous_hash = self._read_verified_unlocked()
             duplicate = next(
                 (item for item in events if item.get("event_id") == record["event_id"]),
@@ -212,18 +211,25 @@ class EventLedger:
                         f"event_id already exists with different content: {record['event_id']}"
                     )
                 return duplicate
-            payload_hash = hashlib.sha256(canonical_json(record)).hexdigest()
-            integrity = {
-                "previous_hash": previous_hash,
-                "payload_hash": payload_hash,
-                "record_hash": hashlib.sha256(
-                    (previous_hash + payload_hash).encode("ascii")
-                ).hexdigest(),
+            payload_hash = hashlib.sha256(canonical_json(record["payload"])).hexdigest()
+            event_hash = hashlib.sha256(canonical_json({
+                "event": record,
+                "payload_sha256": payload_hash,
+                "prev_event_hash": previous_hash,
+            })).hexdigest()
+            record["integrity"] = {
+                "algorithm": "sha256-chain-v1",
+                "payload_sha256": payload_hash,
+                "prev_event_hash": previous_hash,
+                "event_hash": event_hash,
             }
-            record["integrity"] = integrity
-            line = canonical_json(record) + b"\\n"
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            fd = os.open(self.path, os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o600)
+            self.validator.validate(record)
+            line = canonical_json(record) + b"\n"
+            if len(line) > MAX_EVENT_BYTES:
+                raise LedgerError("event exceeds size limit")
+            fd = os.open(
+                self.ledger_path, os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o600
+            )
             try:
                 with os.fdopen(fd, "ab", closefd=True) as stream:
                     stream.write(line)
@@ -231,7 +237,8 @@ class EventLedger:
                     os.fsync(stream.fileno())
             except Exception:
                 raise
-            self._project(record)
+            events.append(record)
+            self._sync_index(events)
             return record
 
     def verify(self) -> dict[str, Any]:
