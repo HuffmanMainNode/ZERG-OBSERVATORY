@@ -100,3 +100,36 @@ def test_rejects_duplicate_event_id_before_appending(tmp_path: Path):
     with pytest.raises(LedgerError, match="duplicate event_id"):
         ledger.append(event(event_id=event_id))
     assert ledger.verify()["event_count"] == 1
+
+
+def test_append_idempotent_returns_existing_identical_event(tmp_path: Path):
+    import uuid
+
+    ledger = EventLedger(tmp_path / "events.jsonl")
+    stable = event(
+        event_id=str(uuid.uuid4()),
+        schema_version="0.2.0",
+        occurred_at="2026-12-31T20:00:00+00:00",
+        time_source="SYSTEM_CLOCK",
+    )
+    first = ledger.append_idempotent(stable)
+    second = ledger.append_idempotent(stable)
+    assert second == first
+    assert ledger.verify()["event_count"] == 1
+
+
+def test_append_idempotent_rejects_changed_content_for_same_event_id(tmp_path: Path):
+    import uuid
+
+    ledger = EventLedger(tmp_path / "events.jsonl")
+    event_id = str(uuid.uuid4())
+    stable = event(
+        event_id=event_id,
+        schema_version="0.2.0",
+        occurred_at="2026-12-31T20:00:00+00:00",
+        time_source="SYSTEM_CLOCK",
+    )
+    ledger.append_idempotent(stable)
+    with pytest.raises(LedgerError, match="different content"):
+        ledger.append_idempotent({**stable, "payload": {"task_id": "changed"}})
+    assert ledger.verify()["event_count"] == 1
